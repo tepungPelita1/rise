@@ -407,6 +407,44 @@ textarea {
 	white-space: nowrap;
 }
 
+/* ---------- motion: taps + page changes ---------- */
+/* no grey flash on tap; no double-tap-zoom delay on controls */
+button,
+a,
+label,
+summary,
+[role='button'] {
+	-webkit-tap-highlight-color: transparent;
+	touch-action: manipulation;
+}
+/* page change: the rest of the app stays still, only <main> moves */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation: none;
+}
+/* no size/position morph between pages of different height (that stretched them) */
+::view-transition-group(page) {
+	animation: none;
+}
+/* old page just fades; the new one comes in after it, so they never overlap */
+::view-transition-old(page) {
+	animation: page-out 120ms ease-out both;
+}
+::view-transition-new(page) {
+	animation: page-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1) 80ms both;
+}
+@keyframes page-out {
+	to {
+		opacity: 0;
+	}
+}
+@keyframes page-in {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	* {
 		transition: none !important;

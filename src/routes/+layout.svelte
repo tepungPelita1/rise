@@ -1,7 +1,7 @@
 <script lang="ts">
 	import '../app.css';
 	import { enhance } from '$app/forms';
-	import { invalidateAll } from '$app/navigation';
+	import { invalidateAll, onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { tick } from 'svelte';
 	import {
@@ -22,6 +22,7 @@
 	} from '@lucide/svelte';
 	import { toast, notify, undoDrop } from '#lib/toast.svelte.ts';
 	import LockSwitch from '#lib/components/LockSwitch.svelte';
+	import { installPress } from '#lib/press.ts';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
@@ -40,6 +41,23 @@
 
 	let open = $state(false);
 	let more = $state(false);
+
+	// tap feedback on every button/link (src/lib/press.ts)
+	$effect(() => installPress());
+
+	// smooth page change: only <main> cross-fades + rises; header/tabbar stay put.
+	// Uses the browser's View Transitions (compositor snapshots), skipped when
+	// unsupported, on same-page updates, or under reduced motion.
+	onNavigate((nav) => {
+		if (!document.startViewTransition || nav.from?.url.pathname === nav.to?.url.pathname) return;
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		return new Promise((resolve) => {
+			document.startViewTransition(async () => {
+				resolve();
+				await nav.complete;
+			});
+		});
+	});
 
 	// close the "More" sheet whenever the page changes
 	$effect(() => {
@@ -395,6 +413,7 @@
 	}
 	main {
 		padding-top: 36px;
+		view-transition-name: page;
 	}
 
 	.overlay {
