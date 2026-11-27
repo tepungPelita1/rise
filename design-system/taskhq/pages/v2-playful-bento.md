@@ -19,6 +19,7 @@ Synthesised from 6 references the user shared (2026-11-20):
   Study = lilac `#CDBDF7`, Build = green `#3DDC84`, Life Admin = yellow `#FFE47A`, Self = pink `#F8C2E4`.
   Lime `#DDF5B3` = focus / highlight. Black `#121212` = primary action.
 - **Buttons:** pills. Primary = black fill. Card action = 40px round outline button with ↗.
-- **Heatmap:** 26 weeks × 7 days, GitHub greens, Less → More legend.
+- **Heatmap:** last 4 months on web, 2 months on phone/PWA (≤600px), no future months; boxes stretch to fill the card (max 32px). GitHub greens, Less → More legend.
+- **v3 layer:** see `/DESIGN.md` ("Interface as Type") for UI props and type-collage rules used by new features.
 - **Dark mode:** the same layout with near-black surfaces; pastel cards keep their dark ink text.
 - **Motion:** hover lift (translateY -2px) at 200ms; respect reduced motion.

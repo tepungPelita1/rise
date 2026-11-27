@@ -53,6 +53,26 @@ CREATE TABLE IF NOT EXISTS settings (
 	value TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS renewal_categories (
+	id         INTEGER PRIMARY KEY AUTOINCREMENT,
+	name       TEXT NOT NULL,
+	color      TEXT NOT NULL DEFAULT 'mustard',
+	position   INTEGER NOT NULL DEFAULT 0,
+	created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+);
+
+CREATE TABLE IF NOT EXISTS renewals (
+	id           INTEGER PRIMARY KEY AUTOINCREMENT,
+	title        TEXT NOT NULL,
+	notes        TEXT NOT NULL DEFAULT '',
+	category_id  INTEGER REFERENCES renewal_categories(id) ON DELETE SET NULL,
+	expires_on   TEXT NOT NULL,
+	cycle_months INTEGER NOT NULL DEFAULT 12,
+	created_at   TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+);
+
+CREATE INDEX IF NOT EXISTS renewals_expiry ON renewals(expires_on);
+
 CREATE TABLE IF NOT EXISTS quotes (
 	id         INTEGER PRIMARY KEY AUTOINCREMENT,
 	text       TEXT NOT NULL,
@@ -68,4 +88,16 @@ const seeded = db.prepare(`SELECT 1 FROM settings WHERE key = 'quotes_seeded'`).
 if (!seeded) {
 	db.prepare(`INSERT INTO quotes (text) VALUES (?)`).run('the more you larp the less you less larp');
 	db.prepare(`INSERT INTO settings (key, value) VALUES ('quotes_seeded', '1')`).run();
+}
+
+// Starter renewal categories, added once (deleted ones stay deleted).
+if (!db.prepare(`SELECT 1 FROM settings WHERE key = 'renewal_categories_seeded'`).get()) {
+	const add = db.prepare(`INSERT INTO renewal_categories (name, color, position) VALUES (?, ?, ?)`);
+	[
+		['Licences', 'life'],
+		['Bank cards', 'study'],
+		['Domains', 'build'],
+		['Subscriptions', 'self']
+	].forEach(([name, color], i) => add.run(name, color, i));
+	db.prepare(`INSERT INTO settings (key, value) VALUES ('renewal_categories_seeded', '1')`).run();
 }

@@ -13,6 +13,7 @@
 		Target,
 		Ellipsis,
 		Clock,
+		CalendarClock,
 		CircleCheck,
 		ClipboardList,
 		Quote,
@@ -28,7 +29,7 @@
 	const nav = [
 		{ href: '/', label: 'Today' },
 		{ href: '/inbox', label: 'Inbox' },
-		{ href: '/later', label: 'Later' },
+		{ href: '/renewals', label: 'Renewals' },
 		{ href: '/goals', label: 'Goals' },
 		{ href: '/done', label: 'Done' },
 		{ href: '/review', label: 'Review' }
@@ -47,6 +48,7 @@
 	});
 
 	const moreLinks = [
+		{ href: '/renewals', label: 'Renewals', sub: 'licences, cards, domains', icon: CalendarClock },
 		{ href: '/later', label: 'Later', sub: 'everything waiting', icon: Clock },
 		{ href: '/done', label: 'Done', sub: 'history + heatmap', icon: CircleCheck },
 		{ href: '/review', label: 'Week Review', sub: '5 minutes, Sundays', icon: ClipboardList },
@@ -130,6 +132,8 @@
 					{item.label}
 					{#if item.href === '/inbox' && data.inboxCount > 0}
 						<span class="badge">{data.inboxCount}</span>
+					{:else if item.href === '/renewals' && data.renewalsDue > 0}
+						<span class="badge warn" title="{data.renewalsDue} due within 30 days">{data.renewalsDue}</span>
 					{/if}
 				</a>
 			{/each}
@@ -189,7 +193,7 @@
 			{#each moreLinks as l, i (l.href)}
 				<a href={l.href} class="tile t{i}" class:active={isActive(l.href)}>
 					<l.icon size={22} aria-hidden="true" />
-					<strong>{l.label}</strong>
+					<strong>{l.label}{#if l.href === '/renewals' && data.renewalsDue > 0} <span class="tbadge">{data.renewalsDue}</span>{/if}</strong>
 					<span>{l.sub}</span>
 				</a>
 			{/each}
@@ -359,6 +363,9 @@
 		font-weight: 700;
 		text-align: center;
 		line-height: 18px;
+	}
+	.badge.warn {
+		background: var(--mustard);
 	}
 	.right {
 		display: flex;
@@ -543,6 +550,20 @@
 	.t2 { background: var(--study); }
 	.t3 { background: var(--self); }
 	.t4 { background: var(--life); }
+	.t5 { background: var(--mustard); }
+	.tile strong .tbadge {
+		display: inline-block;
+		min-width: 20px;
+		padding: 0 6px;
+		border-radius: 999px;
+		background: #121212;
+		color: #fff;
+		font-family: var(--font-pixel);
+		font-size: 11px;
+		line-height: 18px;
+		text-align: center;
+		vertical-align: middle;
+	}
 	.tile.active {
 		outline: 3px solid var(--ink);
 		outline-offset: 3px;

@@ -5,6 +5,9 @@
 	--font-body: 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
 	--font-serif: 'Instrument Serif', Georgia, serif;
 	--font-mono: 'Space Mono', ui-monospace, monospace;
+	/* v3 "Interface as Type" (see /DESIGN.md) */
+	--font-serif-black: 'Fraunces', Georgia, serif;
+	--font-pixel: 'Silkscreen', 'Space Mono', monospace;
 }
 
 :root,
@@ -29,6 +32,15 @@
 	--lime: #d5eba8;
 	--sky: #c2e3ec;
 	--on-pastel: #121212;
+
+	/* v3 props: segmented progress bar + selection highlight */
+	--mustard: #ffb800;
+	--orange: #f7931e;
+	--track: #c8b08e;
+	--sand: #e8d9be;
+	--select: #cfcfcf;
+	--select-blue: #cfe3ff;
+	--select-handle: #0a84ff;
 
 	/* heatmap */
 	--heat-0: #e2ded4;
@@ -62,6 +74,13 @@
 	--danger: #ff7a70;
 	--danger-soft: #3a1d1b;
 	--warn: #fbbf24;
+	--mustard: #ffc53d;
+	--orange: #ffa13d;
+	--track: #3a342b;
+	--sand: #2a251d;
+	--select: #3a3a3e;
+	--select-blue: #1e3a5f;
+	--select-handle: #4da3ff;
 	--heat-0: #232326;
 	--heat-1: #0e4429;
 	--heat-2: #006d32;
@@ -264,6 +283,7 @@ textarea {
 .pastel-self { background: var(--self); color: var(--on-pastel); }
 .pastel-lime { background: var(--lime); color: var(--on-pastel); }
 .pastel-sky { background: var(--sky); color: var(--on-pastel); }
+.pastel-mustard { background: var(--mustard); color: var(--on-pastel); }
 
 /* ---------- forms ---------- */
 .field {

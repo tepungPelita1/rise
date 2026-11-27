@@ -424,3 +424,99 @@ export function moveStep(id: number, dir: -1 | 1) {
 		throw e;
 	}
 }
+
+// ---------- renewals (licences, cards, domains…) ----------
+
+export interface RenewalCategory {
+	id: number;
+	name: string;
+	color: string;
+	position: number;
+}
+
+export interface Renewal {
+	id: number;
+	title: string;
+	notes: string;
+	category_id: number | null;
+	expires_on: string;
+	cycle_months: number;
+}
+
+export interface RenewalInput {
+	title: string;
+	notes: string;
+	category_id: number | null;
+	expires_on: string;
+	cycle_months: number;
+}
+
+export function renewalCategories() {
+	return rows<RenewalCategory>(
+		`SELECT id, name, color, position FROM renewal_categories ORDER BY position, id`
+	);
+}
+
+export function renewalCategoryExists(id: number) {
+	return !!row(`SELECT 1 FROM renewal_categories WHERE id = ?`, id);
+}
+
+export function renewals() {
+	return rows<Renewal>(
+		`SELECT id, title, notes, category_id, expires_on, cycle_months
+		 FROM renewals ORDER BY expires_on, id`
+	);
+}
+
+export function getRenewal(id: number) {
+	return row<Renewal>(
+		`SELECT id, title, notes, category_id, expires_on, cycle_months FROM renewals WHERE id = ?`,
+		id
+	);
+}
+
+export function addRenewal(r: RenewalInput) {
+	run(
+		`INSERT INTO renewals (title, notes, category_id, expires_on, cycle_months) VALUES (?, ?, ?, ?, ?)`,
+		r.title, r.notes, r.category_id, r.expires_on, r.cycle_months
+	);
+}
+
+export function updateRenewal(id: number, r: RenewalInput) {
+	run(
+		`UPDATE renewals SET title = ?, notes = ?, category_id = ?, expires_on = ?, cycle_months = ? WHERE id = ?`,
+		r.title, r.notes, r.category_id, r.expires_on, r.cycle_months, id
+	);
+}
+
+export function setRenewalExpiry(id: number, expires: string) {
+	run(`UPDATE renewals SET expires_on = ? WHERE id = ?`, expires, id);
+}
+
+export function deleteRenewal(id: number) {
+	run(`DELETE FROM renewals WHERE id = ?`, id);
+}
+
+/** How many renewals expire within `days` days (or already have). */
+export function renewalsDueCount(days: number) {
+	return (
+		row<{ n: number }>(
+			`SELECT COUNT(*) AS n FROM renewals WHERE expires_on <= ?`,
+			addDays(todayISO(), days)
+		)?.n ?? 0
+	);
+}
+
+export function addRenewalCategory(name: string, color: string) {
+	const next = row<{ p: number }>(`SELECT COALESCE(MAX(position), -1) + 1 AS p FROM renewal_categories`);
+	run(`INSERT INTO renewal_categories (name, color, position) VALUES (?, ?, ?)`, name, color, next?.p ?? 0);
+}
+
+export function updateRenewalCategory(id: number, name: string, color: string) {
+	run(`UPDATE renewal_categories SET name = ?, color = ? WHERE id = ?`, name, color, id);
+}
+
+/** Deleting a category keeps its renewals; they move to "No category". */
+export function deleteRenewalCategory(id: number) {
+	run(`DELETE FROM renewal_categories WHERE id = ?`, id);
+}
