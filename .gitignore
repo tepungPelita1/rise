@@ -10,3 +10,6 @@ deploy.ps1
 /server/
 docker-compose.yml
 .env.example
+
+# local DB backups
+backups/

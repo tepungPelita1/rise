@@ -1,14 +1,12 @@
 import * as repo from '#lib/server/repo.ts';
 import { itemActions } from '#lib/server/actions.ts';
-import { fromISO, todayISO, weekStart } from '#lib/dates.ts';
+import { todayISO } from '#lib/dates.ts';
 import { TODAY_LIMIT } from '#lib/types.ts';
-import type { PageServerLoad } from './$types';
+import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = () => {
 	const today = todayISO();
 	const picks = repo.todayPicks(today);
-	const lastReview = repo.getSetting('last_review');
-	const isSunday = fromISO(today).getDay() === 0;
 	return {
 		today,
 		picks,
@@ -16,7 +14,6 @@ export const load: PageServerLoad = () => {
 		suggestions: picks.length < TODAY_LIMIT ? repo.suggestions(today) : [],
 		habits: repo.habits(today),
 		focus: repo.getSetting('week_focus'),
-		reviewDue: isSunday && (!lastReview || lastReview < weekStart(today)),
 		activity: repo.activity(),
 		areas: repo.areaStats(today),
 		doneWeek: repo.done(today).thisWeek,
@@ -25,4 +22,10 @@ export const load: PageServerLoad = () => {
 	};
 };
 
-export const actions = itemActions;
+export const actions: Actions = {
+	...itemActions,
+	focus: async ({ request }) => {
+		const f = await request.formData();
+		repo.setSetting('week_focus', String(f.get('focus') ?? '').trim().slice(0, 140));
+	}
+};

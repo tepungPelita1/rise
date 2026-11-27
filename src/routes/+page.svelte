@@ -5,7 +5,8 @@
 	import TodayCard from '#lib/components/TodayCard.svelte';
 	import Heatmap from '#lib/components/Heatmap.svelte';
 	import Deco from '#lib/components/Deco.svelte';
-	import { fromISO } from '#lib/dates.ts';
+	import { addDays, fromISO } from '#lib/dates.ts';
+	import WheelDate from '#lib/components/WheelDate.svelte';
 	import { AREA_LABEL, TODAY_LIMIT } from '#lib/types.ts';
 	import Ransom from '#lib/components/Ransom.svelte';
 	import Playground from '#lib/components/Playground.svelte';
@@ -16,6 +17,7 @@
 
 	let { data }: PageProps = $props();
 
+	let editFocus = $state(false);
 	let full = $derived(data.picks.length >= TODAY_LIMIT);
 	let left = $derived(TODAY_LIMIT - data.picks.length);
 	const hour = new Date().getHours();
@@ -62,14 +64,25 @@
 			<path d="M50 34 C52 46 54 48 66 50 C54 52 52 54 50 66 C48 54 46 52 34 50 C46 48 48 46 50 34Z" />
 		</svg>
 		<span class="chip">This week's focus</span>
-		{#if data.focus}
-			<p class="focus-text"><em>{data.focus}</em></p>
+		{#if editFocus}
+			<form
+				class="focus-form"
+				method="POST"
+				action="?/focus"
+				use:enhance={() => async ({ update }) => {
+					editFocus = false;
+					await update({ reset: false });
+				}}
+			>
+				<label class="sr-only" for="focus-in">This week's focus</label>
+				<!-- svelte-ignore a11y_autofocus -->
+				<input id="focus-in" class="input" name="focus" value={data.focus ?? ''} maxlength="140" placeholder="e.g. Finish CSP" autofocus />
+				<button class="btn small primary">Save</button>
+			</form>
 		{:else}
-			<p class="focus-text"><em>No focus yet.</em></p>
-			<a class="btn small primary" href="/review">Set it in Review</a>
-		{/if}
-		{#if data.reviewDue}
-			<a class="btn small primary" href="/review">It's Sunday — do your Week Review</a>
+			<button class="focus-text" onclick={() => (editFocus = true)} title="Click to change">
+				<em>{data.focus || 'No focus yet.'}</em>
+			</button>
 		{/if}
 
 		<div class="quote">
@@ -107,8 +120,7 @@
 						</form>
 						<form method="POST" action="?/newDate" use:enhance class="newdate">
 							<input type="hidden" name="id" value={item.id} />
-							<label class="sr-only" for="nd-{item.id}">New due date</label>
-							<input id="nd-{item.id}" class="input small" type="date" name="due" min={data.today} required />
+							<WheelDate name="due" value={addDays(data.today, 1)} min={data.today} required size="small" label="New due date" />
 							<button class="btn small">New date</button>
 						</form>
 						<form method="POST" action="?/drop" use:enhance={dropWithUndo(item.title)}>
@@ -324,7 +336,25 @@
 	.focus .chip {
 		border-color: #121212;
 	}
+	.focus-form {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		gap: 8px;
+		width: 100%;
+	}
+	.focus-form .input {
+		flex: 1;
+		min-width: 0;
+		background: #fff;
+		color: #121212;
+		border-color: transparent;
+	}
 	.focus-text {
+		all: unset;
+		position: relative;
+		z-index: 1;
+		cursor: text;
 		margin: 0;
 		font-size: 34px;
 		line-height: 1.05;

@@ -73,6 +73,30 @@ CREATE TABLE IF NOT EXISTS renewals (
 
 CREATE INDEX IF NOT EXISTS renewals_expiry ON renewals(expires_on);
 
+-- Ibadah tracker
+CREATE TABLE IF NOT EXISTS prayer_log (
+	date   TEXT NOT NULL,
+	prayer TEXT NOT NULL CHECK (prayer IN ('subuh','zohor','asar','maghrib','isyak')),
+	time   TEXT NOT NULL,
+	PRIMARY KEY (date, prayer)
+);
+
+CREATE TABLE IF NOT EXISTS mengaji_log (
+	date TEXT PRIMARY KEY,
+	note TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS khutbah (
+	date  TEXT PRIMARY KEY,
+	title TEXT NOT NULL
+);
+
+-- mood calendar: one row per non-green day; no row = green (default)
+CREATE TABLE IF NOT EXISTS mood_days (
+	date TEXT PRIMARY KEY,
+	mood TEXT NOT NULL CHECK (mood IN ('yellow','red'))
+);
+
 CREATE TABLE IF NOT EXISTS quotes (
 	id         INTEGER PRIMARY KEY AUTOINCREMENT,
 	text       TEXT NOT NULL,

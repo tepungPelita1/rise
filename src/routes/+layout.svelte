@@ -15,7 +15,6 @@
 		Clock,
 		CalendarClock,
 		CircleCheck,
-		ClipboardList,
 		Quote,
 		Trash2,
 		X
@@ -33,7 +32,7 @@
 		{ href: '/renewals', label: 'Renewals' },
 		{ href: '/goals', label: 'Goals' },
 		{ href: '/done', label: 'Done' },
-		{ href: '/review', label: 'Review' }
+		{ href: '/ibadah', label: 'Ibadah' }
 	];
 
 	const onLock = $derived(page.url.pathname === '/unlock');
@@ -69,7 +68,7 @@
 		{ href: '/renewals', label: 'Renewals', sub: 'licences, cards, domains', icon: CalendarClock },
 		{ href: '/later', label: 'Later', sub: 'everything waiting', icon: Clock },
 		{ href: '/done', label: 'Done', sub: 'history + heatmap', icon: CircleCheck },
-		{ href: '/review', label: 'Week Review', sub: '5 minutes, Sundays', icon: ClipboardList },
+		{ href: '/ibadah', label: 'Ibadah', sub: 'solat, ngaji, khutbah', icon: Moon },
 		{ href: '/quotes', label: 'Quotes', sub: 'hype yourself', icon: Quote },
 		{ href: '/bin', label: 'Bin', sub: 'dropped stuff', icon: Trash2 }
 	];

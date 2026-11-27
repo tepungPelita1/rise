@@ -1,4 +1,5 @@
 <script lang="ts">
+	import WheelDate from './WheelDate.svelte';
 	import { AREAS, AREA_LABEL, REPEAT_LABEL, type Item, type ItemType } from '#lib/types.ts';
 
 	interface Props {
@@ -44,14 +45,14 @@
 	</fieldset>
 
 	{#if type === 'task'}
-		<label class="field">
-			Due date <span class="help">real deadline</span>
-			<input type="date" name="due" value={item.due ?? ''} />
-		</label>
-		<label class="field">
-			Plan date <span class="help">when you will do it</span>
-			<input type="date" name="do_date" value={item.do_date ?? ''} />
-		</label>
+		<div class="field">
+			<span>Due date <span class="help">real deadline</span></span>
+			<WheelDate name="due" value={item.due} label="Due date" />
+		</div>
+		<div class="field">
+			<span>Plan date <span class="help">when you will do it</span></span>
+			<WheelDate name="do_date" value={item.do_date} label="Plan date" />
+		</div>
 		<label class="field">
 			Repeat
 			<select name="repeat">

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import WheelDate from '#lib/components/WheelDate.svelte';
 	import { enhance } from '$app/forms';
 	import type { SubmitFunction } from '$app/forms';
 	import SegmentBar from '#lib/components/SegmentBar.svelte';
@@ -111,10 +112,10 @@
 				<span>Name</span>
 				<input name="title" value={r?.title ?? ''} maxlength="80" placeholder="Driving licence, Maybank Visa, ajamlab.my…" required />
 			</label>
-			<label class="field">
+			<div class="field">
 				<span>Expires on</span>
-				<input type="date" name="expires_on" value={r?.expires_on ?? ''} required />
-			</label>
+				<WheelDate name="expires_on" value={r?.expires_on} required years={20} label="Expires on" />
+			</div>
 			<label class="field">
 				<span>Renews</span>
 				<select name="cycle_months">
