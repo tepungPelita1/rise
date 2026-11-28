@@ -1,6 +1,7 @@
 // Pure date maths for Renewals (licences, bank cards, domains, subscriptions…).
 // A renewal has an expiry date and a cycle in months. The current period is
-// (expiry − cycle) → expiry, and the bar shows how much of it is used up.
+// (expiry − cycle) → expiry, and the bar shows how much of it is LEFT
+// (full right after renewing, empty on expiry day). Colour follows real days left.
 
 import { daysBetween, fromISO, todayISO, toISO } from './dates.ts';
 
@@ -43,9 +44,11 @@ export function renewalStatus(expires: string, cycleMonths: number, today = toda
 	const total = Math.max(1, daysBetween(start, expires));
 	const daysLeft = daysBetween(today, expires);
 	const used = Math.min(1, Math.max(0, 1 - daysLeft / total));
+	/** what's left of the period: the bar drains like a battery as expiry nears */
+	const left = 1 - used;
 	const state: RenewalState =
 		daysLeft < 0 ? 'expired' : daysLeft <= URGENT_DAYS ? 'urgent' : daysLeft <= SOON_DAYS ? 'soon' : 'ok';
-	return { start, daysLeft, used, state };
+	return { start, daysLeft, used, left, state };
 }
 
 /** Expiry after renewing: one cycle later, and always in the future. */

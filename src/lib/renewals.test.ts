@@ -20,6 +20,8 @@ test('renewalStatus: used fraction and state', () => {
 	const late = renewalStatus('2026-11-20', 12, '2026-11-27');
 	assert.equal(late.state, 'expired');
 	assert.equal(late.used, 1);
+	assert.equal(late.left, 0);
+	assert.ok(Math.abs(mid.left + mid.used - 1) < 1e-9);
 	assert.equal(late.daysLeft, -7);
 });
 

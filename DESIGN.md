@@ -81,9 +81,11 @@ These are decorative or semi-functional pieces. Each card or section gets **one 
 ### 5. Segmented progress bar
 *(Replaced the blob bar on 2026-11-27 after the user picked a segmented "Project Momentum" style.)*
 - The container is a pill-ish box with a 10px radius, 1px `--border` and `--surface` fill, 36px tall and 4px padding.
-- The used part is a row of **thin vertical ticks**: 6px wide with a 3px gap and 3px radius, in `--orange`. The tick count follows the bar width.
+- The value part is a row of **thin vertical ticks**: 6px wide with a 3px gap and 3px radius. The tick count follows the bar width.
 - The rest is **one soft block** in `--surface-2` with a 6px radius. It is not split into ticks.
-- `--danger` replaces the orange when 7 days or fewer are left, or it has expired.
+- For Renewals the ticks show time **left**, like a battery: full right after renewing, empty on expiry day (changed 2026-11-28; "fills up as it nears" read backwards).
+- Tick colour follows real days left, not the percentage: `--heat-3` green above 30 days, `--orange` for 8–30 days, `--danger` for 7 or fewer or expired.
+- Renewal cards show the days left as a big 40px number above the bar ("80 days left"), with the expiry date and cycle in mono below.
 - Put the numbers outside the bar: the big value goes above or in the card header, and the "x of y" or "Expires in …" line goes below (mono or body). Nothing goes inside the bar.
 - Ticks pop in left→right (12ms stagger, capped at 600ms). Under reduced motion they don't animate.
 - Component: `src/lib/components/SegmentBar.svelte` (`value` 0..1, `tone`, `ariaLabel`).

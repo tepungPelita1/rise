@@ -1,7 +1,8 @@
 <script lang="ts">
 	// Segmented progress bar (DESIGN.md UI prop #5): a row of thin rounded
-	// orange ticks for the used part, then one soft grey block for the rest,
-	// inside a hairline-bordered pill. Tick count follows the bar's width.
+	// ticks for `value`, then one soft grey block for the rest, inside a
+	// hairline-bordered pill. Tick count follows the bar's width.
+	// Tone colours: ok = green, soon = orange, urgent/expired = red.
 	interface Props {
 		/** 0..1 */
 		value: number;
@@ -50,7 +51,7 @@
 
 <style>
 	.seg {
-		--fill: var(--orange);
+		--fill: var(--heat-3);
 		display: flex;
 		gap: var(--gap);
 		height: 36px;
@@ -58,6 +59,9 @@
 		border-radius: 10px;
 		border: 1px solid var(--border);
 		background: var(--surface);
+	}
+	.seg.soon {
+		--fill: var(--orange);
 	}
 	.seg.urgent,
 	.seg.expired {

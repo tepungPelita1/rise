@@ -180,7 +180,7 @@
 		</span>
 	</h1>
 	<p class="sub">
-		Licences, bank cards, domains, subscriptions. The bar fills up as the date gets close.
+		Licences, bank cards, domains, subscriptions. The bar runs down as the date gets close.
 		Hit <strong>Renewed</strong> and it starts again.
 	</p>
 	<p class="summary">
@@ -294,11 +294,18 @@
 								</div>
 							</div>
 
-							<SegmentBar value={v.used} tone={v.state} ariaLabel={v.aria} />
+							<p class="left {v.state}" aria-hidden="true">
+								{#if v.daysLeft > 1}<b>{v.daysLeft}</b> days left
+								{:else if v.daysLeft === 1}<b>1</b> day left
+								{:else if v.daysLeft === 0}<b>Today</b> last day
+								{:else}<b>Expired</b> {leftHint(v.daysLeft)}{/if}
+							</p>
+
+							<SegmentBar value={v.left} tone={v.state} ariaLabel={v.aria} />
 
 							<p class="meta">
-								<span class="when {v.state}">{v.state === 'expired' ? 'Expired' : 'Expires'} {leftHint(v.daysLeft)}</span>
-								<span>{longDate(r.expires_on)} · {cycleLabel(r.cycle_months)}</span>
+								<span>{v.state === 'expired' ? 'Expired' : 'Expires'} {longDate(r.expires_on)}</span>
+								<span>{cycleLabel(r.cycle_months)}</span>
 							</p>
 						{/if}
 					</article>
@@ -540,12 +547,32 @@
 		font-size: 11.5px;
 		color: var(--text-muted);
 	}
-	.when {
+	/* big "80 days left": the number is the headline, the bar backs it up */
+	.left {
+		display: flex;
+		align-items: baseline;
+		gap: 8px;
+		margin: -4px 0 -6px;
+		font-family: var(--font-mono);
+		font-size: 13px;
 		font-weight: 700;
-		color: var(--text);
+		color: var(--text-muted);
 	}
-	.when.urgent,
-	.when.expired {
+	.left b {
+		font-family: var(--font-display);
+		font-size: 40px;
+		font-weight: 800;
+		line-height: 1;
+		letter-spacing: -0.02em;
+		color: var(--heat-3);
+	}
+	.left.soon b {
+		color: var(--orange);
+	}
+	.left.urgent,
+	.left.expired,
+	.left.urgent b,
+	.left.expired b {
 		color: var(--danger);
 	}
 
